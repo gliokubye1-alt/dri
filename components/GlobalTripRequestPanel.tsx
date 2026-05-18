@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { User, MapPin, Navigation, Hash, Phone, Package, Car, Truck } from 'lucide-react-native';
 import { ref, onValue, off } from 'firebase/database';
+import { onAuthStateChanged } from 'firebase/auth';
 import { database, auth } from '@/config/firebase';
 
 const { width, height } = Dimensions.get('window');
@@ -53,9 +54,7 @@ interface TripRequest {
 const API_BASE = '';
 
 export default function GlobalTripRequestPanel() {
-  // CRITICAL: Get driver UID immediately - if no UID, don't render anything
-  const driverUid = auth.currentUser?.uid;
-  
+  const [driverUid, setDriverUid] = useState<string | null>(null);
   const [currentRequest, setCurrentRequest] = useState<TripRequest | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -64,6 +63,22 @@ export default function GlobalTripRequestPanel() {
   const [isRejecting, setIsRejecting] = useState(false);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
+
+  // Listen to Firebase auth state to get authenticated driver UID
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user?.uid) {
+        setDriverUid(user.uid);
+      } else {
+        setDriverUid(null);
+        // Clear all state when user logs out
+        setCurrentRequest(null);
+        setIsVisible(false);
+        setIsMinimized(false);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   // Animation value for panel position
   const panelY = useRef(new Animated.Value(PANEL_MINIMIZED_Y)).current;
@@ -220,8 +235,7 @@ export default function GlobalTripRequestPanel() {
 
   // Accept handler with independent loading state
   const handleAccept = async () => {
-    const uid = auth.currentUser?.uid;
-    if (!uid || !currentRequest) return;
+    if (!driverUid || !currentRequest) return;
 
     setIsAccepting(true);
     try {
@@ -230,7 +244,7 @@ export default function GlobalTripRequestPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderId: currentRequest.orderId,
-          driverId: uid,
+          driverId: driverUid,
         }),
       });
 
@@ -249,8 +263,7 @@ export default function GlobalTripRequestPanel() {
 
   // Reject handler with independent loading state
   const handleReject = async () => {
-    const uid = auth.currentUser?.uid;
-    if (!uid || !currentRequest) return;
+    if (!driverUid || !currentRequest) return;
 
     setIsRejecting(true);
     try {
@@ -259,7 +272,7 @@ export default function GlobalTripRequestPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderId: currentRequest.orderId,
-          driverId: uid,
+          driverId: driverUid,
         }),
       });
 
@@ -278,8 +291,7 @@ export default function GlobalTripRequestPanel() {
 
   // Generic action handler for trip lifecycle statuses
   const handleTripAction = async (action: string) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid || !currentRequest) return;
+    if (!driverUid || !currentRequest) return;
 
     setIsActionLoading(true);
     try {
@@ -288,7 +300,7 @@ export default function GlobalTripRequestPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderId: currentRequest.orderId,
-          driverId: uid,
+          driverId: driverUid,
           status: action,
         }),
       });
