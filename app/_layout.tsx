@@ -133,36 +133,30 @@ export default function RootLayout() {
   const driverUid = currentUser?.uid;
   const isAuthenticated = isAuthReady && !!driverUid;
 
-  const commonScreens = (
-    <>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="registration-terms" />
-      <Stack.Screen name="personal-info" />
-      <Stack.Screen name="personal-picture" />
-      <Stack.Screen name="step2" />
-      <Stack.Screen name="step3" />
-      <Stack.Screen name="cyclist-step" />
-      <Stack.Screen name="license-step" />
-      <Stack.Screen name="driver-license-instructions" />
-      <Stack.Screen name="selfie-with-license-instructions" />
-      <Stack.Screen name="id-step" />
-      <Stack.Screen name="ridesDelivery" />
-      <Stack.Screen name="vehicle-information" />
-      <Stack.Screen name="chooseLocation" />
-      <Stack.Screen name="application-submitted" />
-      <Stack.Screen name="forgot-password" />
-      <Stack.Screen name="dashboard" />
-      <Stack.Screen name="+not-found" />
-    </>
-  );
-
   // If NOT authenticated: render auth screens WITHOUT dispatch overlay
   if (!isAuthenticated) {
     return (
       <GestureHandlerRootView style={{ flex: 1 }}>
         <RegistrationProvider>
           <Stack screenOptions={{ headerShown: false }}>
-            {commonScreens}
+            <Stack.Screen name="index" />
+            <Stack.Screen name="registration-terms" />
+            <Stack.Screen name="personal-info" />
+            <Stack.Screen name="personal-picture" />
+            <Stack.Screen name="step2" />
+            <Stack.Screen name="step3" />
+            <Stack.Screen name="cyclist-step" />
+            <Stack.Screen name="license-step" />
+            <Stack.Screen name="driver-license-instructions" />
+            <Stack.Screen name="selfie-with-license-instructions" />
+            <Stack.Screen name="id-step" />
+            <Stack.Screen name="ridesDelivery" />
+            <Stack.Screen name="vehicle-information" />
+            <Stack.Screen name="chooseLocation" />
+            <Stack.Screen name="application-submitted" />
+            <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="dashboard" />
+            <Stack.Screen name="+not-found" />
           </Stack>
           <StatusBar style="light" />
         </RegistrationProvider>
@@ -171,17 +165,35 @@ export default function RootLayout() {
   }
 
   // AUTHENTICATED: render with TripRequestProvider and GlobalTripRequestPanel
+  // CRITICAL: TripRequestProvider ONLY wraps authenticated routes
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <RegistrationProvider>
-        <TripRequestProvider>
+      <TripRequestProvider>
+        <RegistrationProvider>
           <Stack screenOptions={{ headerShown: false }}>
-            {commonScreens}
+            <Stack.Screen name="index" />
+            <Stack.Screen name="registration-terms" />
+            <Stack.Screen name="personal-info" />
+            <Stack.Screen name="personal-picture" />
+            <Stack.Screen name="step2" />
+            <Stack.Screen name="step3" />
+            <Stack.Screen name="cyclist-step" />
+            <Stack.Screen name="license-step" />
+            <Stack.Screen name="driver-license-instructions" />
+            <Stack.Screen name="selfie-with-license-instructions" />
+            <Stack.Screen name="id-step" />
+            <Stack.Screen name="ridesDelivery" />
+            <Stack.Screen name="vehicle-information" />
+            <Stack.Screen name="chooseLocation" />
+            <Stack.Screen name="application-submitted" />
+            <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="dashboard" />
+            <Stack.Screen name="+not-found" />
           </Stack>
           <GlobalTripRequestPanel />
           <StatusBar style="light" />
-        </TripRequestProvider>
-      </RegistrationProvider>
+        </RegistrationProvider>
+      </TripRequestProvider>
     </GestureHandlerRootView>
   );
 }

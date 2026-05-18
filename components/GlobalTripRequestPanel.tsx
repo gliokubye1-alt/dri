@@ -225,7 +225,7 @@ export default function GlobalTripRequestPanel() {
 
     setIsAccepting(true);
     try {
-      const response = await fetch(`${API_BASE}/api/acceptDriverRequest`, {
+      const response = await fetch(`${API_BASE}/acceptDriverRequest`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -236,12 +236,13 @@ export default function GlobalTripRequestPanel() {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Failed to accept: ${errorText}`);
+        throw new Error(`Failed to accept: ${response.status} ${errorText}`);
       }
-      // DO NOT manually close popup or change state - WAIT for RTDB status update
+
+      const data = await response.json();
+      console.log('[v0] Accept response:', data);
     } catch (error) {
       console.error('[v0] Error accepting trip:', error);
-    } finally {
       setIsAccepting(false);
     }
   };
@@ -253,7 +254,7 @@ export default function GlobalTripRequestPanel() {
 
     setIsRejecting(true);
     try {
-      const response = await fetch(`${API_BASE}/api/declineDriverRequest`, {
+      const response = await fetch(`${API_BASE}/declineDriverRequest`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -264,12 +265,13 @@ export default function GlobalTripRequestPanel() {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Failed to reject: ${errorText}`);
+        throw new Error(`Failed to reject: ${response.status} ${errorText}`);
       }
-      // DO NOT manually close popup - WAIT for RTDB status update
+
+      const data = await response.json();
+      console.log('[v0] Reject response:', data);
     } catch (error) {
       console.error('[v0] Error rejecting trip:', error);
-    } finally {
       setIsRejecting(false);
     }
   };
@@ -281,7 +283,7 @@ export default function GlobalTripRequestPanel() {
 
     setIsActionLoading(true);
     try {
-      const response = await fetch(`${API_BASE}/api/updateTripStatus`, {
+      const response = await fetch(`${API_BASE}/updateTripStatus`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -293,12 +295,13 @@ export default function GlobalTripRequestPanel() {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Failed to ${action}: ${errorText}`);
+        throw new Error(`Failed to ${action}: ${response.status} ${errorText}`);
       }
-      // DO NOT manually update state - WAIT for RTDB status update
+
+      const data = await response.json();
+      console.log(`[v0] Trip action ${action} response:`, data);
     } catch (error) {
       console.error(`[v0] Error calling ${action}:`, error);
-    } finally {
       setIsActionLoading(false);
     }
   };
